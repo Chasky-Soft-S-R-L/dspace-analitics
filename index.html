@@ -1410,7 +1410,13 @@
       -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
       -webkit-text-fill-color: #1e293b !important;
       transition: background-color 9999s ease 0s;
+      animation-name: unasAutofillDetect;   /* lo detecta el script anti-autocompletado */
+      animation-duration: .001s;
     }
+    input.no-autofill:autofill { animation-name: unasAutofillDetect; animation-duration: .001s; }
+    @keyframes unasAutofillDetect { from { opacity: 1; } to { opacity: 1; } }
+    /* Campos señuelo: el gestor de contraseñas los rellena en vez de los buscadores */
+    .af-decoy { position: absolute !important; left: -10000px !important; top: 0 !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
     input.no-autofill[readonly] { cursor: text; }
     input[type="search"].no-autofill { -webkit-appearance: none; appearance: none; }
     #autoresFilterAdvisor::-webkit-search-cancel-button { display: none; }
@@ -1418,6 +1424,12 @@
   </style>
 </head>
 <body class="bg-slate-50 min-h-screen">
+  <!-- Señuelos para el gestor de contraseñas: así no rellena los buscadores -->
+  <div class="af-decoy" aria-hidden="true">
+    <input type="text" name="username" autocomplete="username" tabindex="-1">
+    <input type="email" name="email" autocomplete="email" tabindex="-1">
+  </div>
+
   <!-- ══ LOADING SCREEN ══════════════════════════════════════════════ -->
   <div id="unas-loading-screen" role="status" aria-label="Cargando repositorio">
     <div class="ul-bg" aria-hidden="true"></div>
@@ -1656,7 +1668,7 @@
       <!-- Tipo -->
       <div style="position:relative;flex:1;min-width:140px;">
         <i class="fa-solid fa-file-lines" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:.75rem;pointer-events:none;z-index:1;"></i>
-        <select id="filterType" class="filter-select" style="padding-left:30px;width:100%;" onchange="applyFilters()">
+        <select autocomplete="off" id="filterType" class="filter-select" style="padding-left:30px;width:100%;" onchange="applyFilters()">
           <option value="">Todos los tipos</option>
         </select>
       </div>
@@ -1664,7 +1676,7 @@
       <!-- Comunidad -->
       <div style="position:relative;flex:1;min-width:140px;">
         <i class="fa-solid fa-building-columns" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:.75rem;pointer-events:none;z-index:1;"></i>
-        <select id="filterCommunity" class="filter-select" style="padding-left:30px;width:100%;" onchange="applyFilters()">
+        <select autocomplete="off" id="filterCommunity" class="filter-select" style="padding-left:30px;width:100%;" onchange="applyFilters()">
           <option value="">Todas las comunidades</option>
         </select>
       </div>
@@ -1672,7 +1684,7 @@
       <!-- Colección -->
       <div style="position:relative;flex:1;min-width:160px;">
         <i class="fa-solid fa-folder-open" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:.75rem;pointer-events:none;z-index:1;"></i>
-        <select id="filterCollection" class="filter-select" style="padding-left:30px;width:100%;" onchange="applyFilters()">
+        <select autocomplete="off" id="filterCollection" class="filter-select" style="padding-left:30px;width:100%;" onchange="applyFilters()">
           <option value="">Todas las colecciones</option>
         </select>
       </div>
@@ -1680,7 +1692,7 @@
       <!-- Año -->
       <div style="position:relative;min-width:110px;">
         <i class="fa-solid fa-calendar-days" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:.75rem;pointer-events:none;z-index:1;"></i>
-        <select id="filterYear" class="filter-select" style="padding-left:30px;" onchange="applyFilters()">
+        <select autocomplete="off" id="filterYear" class="filter-select" style="padding-left:30px;" onchange="applyFilters()">
           <option value="">Todos los años</option>
         </select>
       </div>
@@ -1688,7 +1700,7 @@
       <!-- Ordenar -->
       <div style="position:relative;min-width:150px;">
         <i class="fa-solid fa-arrow-up-wide-short" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:.75rem;pointer-events:none;z-index:1;"></i>
-        <select id="sortBy" class="filter-select" style="padding-left:30px;" onchange="applyFilters()">
+        <select autocomplete="off" id="sortBy" class="filter-select" style="padding-left:30px;" onchange="applyFilters()">
           <option value="date_desc">Más recientes</option>
           <option value="date_asc">Más antiguos</option>
           <option value="title_az">A-Z Título</option>
@@ -1837,20 +1849,20 @@
       <!-- Filtro año desde -->
       <div class="flex items-center gap-2">
         <label class="dash-label">Desde</label>
-        <select id="dashYearFrom" class="dash-filter" onchange="renderDashboard()">
+        <select autocomplete="off" id="dashYearFrom" class="dash-filter" onchange="renderDashboard()">
           <option value="">Todos</option>
         </select>
       </div>
       <div class="dash-filter-sep"></div>
       <div class="flex items-center gap-2">
         <label class="dash-label">Hasta</label>
-        <select id="dashYearTo" class="dash-filter" onchange="renderDashboard()">
+        <select autocomplete="off" id="dashYearTo" class="dash-filter" onchange="renderDashboard()">
           <option value="">Todos</option>
         </select>
       </div>
       <div class="dash-filter-sep"></div>
       <!-- Filtro comunidad -->
-      <select id="dashCommunity" class="dash-filter" onchange="renderDashboard()" style="min-width:180px;">
+      <select autocomplete="off" id="dashCommunity" class="dash-filter" onchange="renderDashboard()" style="min-width:180px;">
         <option value="">Todas las comunidades</option>
       </select>
       <div class="dash-filter-sep"></div>
@@ -1938,7 +1950,7 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;background:#fff;border:1.5px solid #bbf7d0;">
         <label class="dash-label">Agrupar</label>
-        <select id="dashYearGroup" class="dash-filter" onchange="renderYearChart()" style="min-width:130px;">
+        <select autocomplete="off" id="dashYearGroup" class="dash-filter" onchange="renderYearChart()" style="min-width:130px;">
           <option value="all">Todos los tipos</option>
           <option value="stacked">Por tipo (apilado)</option>
         </select>
@@ -1985,7 +1997,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;background:#fff;border:1.5px solid #e9d5ff;">
           <label class="dash-label">Mostrar</label>
-          <select id="dashCommunityTop" class="dash-filter" onchange="renderCommunityChart()">
+          <select autocomplete="off" id="dashCommunityTop" class="dash-filter" onchange="renderCommunityChart()">
             <option value="10">Top 10</option>
             <option value="15">Top 15</option>
             <option value="20">Top 20</option>
@@ -2016,7 +2028,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;background:#fff;border:1.5px solid #bbf7d0;">
           <label class="dash-label">Mostrar</label>
-          <select id="dashCollectionTop" class="dash-filter" onchange="renderCollectionChart()">
+          <select autocomplete="off" id="dashCollectionTop" class="dash-filter" onchange="renderCollectionChart()">
             <option value="10">Top 10</option>
             <option value="15">Top 15</option>
             <option value="20">Top 20</option>
@@ -2104,7 +2116,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;background:#fff;border:1.5px solid #bbf7d0;">
           <label class="dash-label">Período</label>
-          <select id="dashTrendYears" class="dash-filter" onchange="renderTrendChart()">
+          <select autocomplete="off" id="dashTrendYears" class="dash-filter" onchange="renderTrendChart()">
             <option value="5">Últimos 5 años</option>
             <option value="10">Últimos 10 años</option>
             <option value="15">Últimos 15 años</option>
@@ -2163,7 +2175,7 @@
         <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">
           <i class="fa-solid fa-calendar-days mr-1 text-green-600"></i>Año
         </label>
-        <select id="autoresFilterYear"
+        <select autocomplete="off" id="autoresFilterYear"
           class="filter-select" style="width:100%;"
           onchange="renderAutoresView()">
           <option value="">Todos los años</option>
@@ -2251,7 +2263,7 @@
       </h3>
       <div style="display:flex;align-items:center;gap:8px;">
         <label style="font-size:.7rem;font-weight:700;color:#64748b;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;">Mostrar</label>
-        <select id="autoresYearsRange" class="filter-select" style="min-width:110px;" onchange="renderAutoresChartYears(null)">
+        <select autocomplete="off" id="autoresYearsRange" class="filter-select" style="min-width:110px;" onchange="renderAutoresChartYears(null)">
           <option value="10">Últimos 10</option>
           <option value="15" selected>Últimos 15</option>
           <option value="20">Últimos 20</option>
@@ -4744,33 +4756,103 @@ function autoresChangePage(delta) {
     mark();
   })();
 
-  /* Buscadores siempre vacíos al abrir la página.
-     Chrome puede autocompletarlos (p. ej. con un correo guardado) o
-     restaurar lo último escrito al volver con "atrás"; aquí se limpian
-     y, si alcanzaron a filtrar, se restablecen los resultados.          */
+  /* ── Buscadores SIN autocompletado ──────────────────────────────────────
+     Chrome (gestor de contraseñas / autocompletar) puede rellenar los
+     buscadores con un correo u otro texto guardado. Ese relleno a veces es
+     solo visual: el valor no llega a JavaScript hasta que el usuario hace
+     clic, así que no basta con borrar el valor. Defensas:
+       1. Campos señuelo ocultos (al inicio del <body>) que el gestor
+          rellena en lugar de los buscadores.
+       2. Detección del estado :-webkit-autofill mediante una animación
+          CSS: si un buscador queda autocompletado, se reemplaza por una
+          copia limpia (sin valor ni estado de autocompletado).
+       3. Solo se acepta texto escrito o pegado por el usuario (evento
+          beforeinput). Cualquier otro cambio se revierte, incluida la
+          elección de una sugerencia del navegador.
+       4. Al cargar y al volver con "atrás" los buscadores se vacían.     */
   (function () {
+    const SEL = 'input.no-autofill';
     const refilter = {
       searchInput:          () => typeof applyFilters === 'function' && applyFilters(),
       autoresFilterAdvisor: () => typeof onAdvSearchFreeInput === 'function' && onAdvSearchFreeInput(''),
       autoresSearch:        () => typeof renderAutoresTable === 'function' && renderAutoresTable(),
     };
-    function clearSearches() {
-      document.querySelectorAll('input.no-autofill').forEach(function (el) {
-        if (document.activeElement === el || el.dataset.touched) return;   // no borrar lo que escribió el usuario
-        if (el.value) { el.value = ''; try { refilter[el.id] && refilter[el.id](); } catch (_) {} }
-        el.setAttribute('readonly', '');                     // vuelve a bloquear el autocompletado
+    const runRefilter = id => { try { refilter[id] && refilter[id](); } catch (_) {} };
+
+    // Valor aceptado por campo: solo cambia con escritura real del usuario
+    const accepted = new WeakMap();
+    let userEditing = null;
+
+    // Reemplaza el campo por una copia limpia, conservando el foco si lo tenía
+    function resetField(el) {
+      const hadFocus = document.activeElement === el;
+      const fresh = el.cloneNode(false);
+      fresh.value = accepted.get(el) || '';
+      fresh.removeAttribute('value');
+      if (!hadFocus) fresh.setAttribute('readonly', '');
+      el.replaceWith(fresh);
+      accepted.set(fresh, fresh.value);
+      if (hadFocus) { fresh.removeAttribute('readonly'); fresh.focus(); }
+      runRefilter(fresh.id);
+      return fresh;
+    }
+
+    // 2) El navegador marcó el campo como autocompletado → copia limpia
+    document.addEventListener('animationstart', function (e) {
+      if (e.animationName === 'unasAutofillDetect' && e.target.matches && e.target.matches(SEL)) resetField(e.target);
+    }, true);
+
+    // 3) Solo la escritura / pegado del usuario dispara beforeinput
+    document.addEventListener('beforeinput', function (e) {
+      if (e.target.matches && e.target.matches(SEL)) userEditing = e.target;
+    }, true);
+    document.addEventListener('input', function (e) {
+      const el = e.target;
+      if (!el.matches || !el.matches(SEL)) return;
+      if (userEditing === el) { accepted.set(el, el.value); userEditing = null; return; }
+      // Cambio que no vino del teclado: la "x" de borrar se permite, lo demás se revierte
+      if (el.value === '') { accepted.set(el, ''); return; }
+      e.stopImmediatePropagation();
+      el.value = accepted.get(el) || '';
+      runRefilter(el.id);
+    }, true);
+    document.addEventListener('change', function (e) {
+      const el = e.target;
+      if (el.matches && el.matches(SEL) && el.value !== (accepted.get(el) || '')) { el.value = accepted.get(el) || ''; runRefilter(el.id); }
+    }, true);
+
+    // Desbloqueo del readonly al tocar (por delegación: sirve también para las copias)
+    ['pointerdown', 'focusin', 'keydown'].forEach(function (t) {
+      document.addEventListener(t, function (e) {
+        if (e.target.matches && e.target.matches(SEL)) e.target.removeAttribute('readonly');
+      }, true);
+    });
+    // Sincroniza cambios hechos por el propio código (p. ej. botón "Limpiar")
+    document.addEventListener('focusin', function (e) {
+      const el = e.target;
+      if (el.matches && el.matches(SEL) && !isAutofilled(el)) accepted.set(el, el.value);
+    }, true);
+    function isAutofilled(el) {
+      try { return el.matches(':-webkit-autofill'); } catch (_) { try { return el.matches(':autofill'); } catch (__) { return false; } }
+    }
+
+    // 4) Vaciar al cargar / al volver desde el historial
+    function clearAll() {
+      document.querySelectorAll(SEL).forEach(function (el) {
+        if (document.activeElement === el) return;
+        const had = !!el.value;
+        accepted.set(el, '');
+        el.value = '';
+        el.setAttribute('readonly', '');
+        if (had) runRefilter(el.id);
       });
     }
-    // El autocompletado nunca enfoca el campo; el usuario sí → así se distinguen
-    document.querySelectorAll('input.no-autofill').forEach(function (el) {
-      el.addEventListener('focus', function () { el.dataset.touched = '1'; });
+    clearAll();
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) { document.querySelectorAll(SEL).forEach(el => el.blur()); }
+      clearAll();
     });
-    clearSearches();
-    window.addEventListener('pageshow', function (e) {       // también al volver desde el historial
-      if (e.persisted) document.querySelectorAll('input.no-autofill').forEach(function (el) { delete el.dataset.touched; el.blur(); });
-      clearSearches();
-    });
-    window.addEventListener('load', function () { setTimeout(clearSearches, 150); setTimeout(clearSearches, 800); });
+    window.addEventListener('load', function () { setTimeout(clearAll, 100); });
   })();
   </script>
 
