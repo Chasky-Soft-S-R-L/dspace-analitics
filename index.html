@@ -2381,7 +2381,7 @@ async function loadData() {
     if (window._loadingProgress) window._loadingProgress(20, 'Conectando al servidor…');
 
     // Lanzar ambas peticiones en paralelo pero procesar /data con progreso real
-    const [dr, mr] = await Promise.all([fetch('/data'), fetch('/metadata')]);
+    const [dr, mr] = await Promise.all([fetch('./data'), fetch('./metadata')]);
 
     // ── Etapa 2: descarga con progreso real por bytes (20 → 72%) ────────
     allRecords = await _streamJsonWithProgress(dr, 20, 72);
@@ -2611,7 +2611,7 @@ function startSync(opts) {
   document.getElementById('pUpd').textContent = '0';
   document.getElementById('pPct').textContent = '0%';
 
-  fetch('/sync/start', {
+  fetch('./sync/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -2650,7 +2650,7 @@ function startSync(opts) {
 
 // ─── Detener sync ────────────────────────────────────────────────────────────
 async function stopSync() {
-  try { await fetch('/sync/stop', { method: 'POST' }); } catch (_) {}
+  try { await fetch('./sync/stop', { method: 'POST' }); } catch (_) {}
   syncStatus = 'paused';
   renderBtnSync();
   document.getElementById('progressPanel').classList.add('hidden');
@@ -2678,7 +2678,7 @@ async function handleSyncEvent(evt) {
     renderBtnSync();
     document.getElementById('progressPanel').classList.add('hidden');
     await reloadData(true);
-    const meta = await fetch('/metadata').then(r => r.json());
+    const meta = await fetch('./metadata').then(r => r.json());
     updateMetaBar(meta);
     showToast(evt.message, 'success');
   }
@@ -2688,7 +2688,7 @@ async function handleSyncEvent(evt) {
     renderBtnSync();
     document.getElementById('progressPanel').classList.add('hidden');
     await reloadData(false);
-    const meta = await fetch('/metadata').then(r => r.json());
+    const meta = await fetch('./metadata').then(r => r.json());
     updateMetaBar(meta);
   }
 
@@ -2704,7 +2704,7 @@ async function handleSyncEvent(evt) {
 // ─── Recargar datos desde servidor ───────────────────────────────────────────
 async function reloadData(full = true) {
   try {
-    const r = await fetch('/data');
+    const r = await fetch('./data');
     allRecords = await r.json();
     validRecords = allRecords.filter(r => r.type && r.type.trim() !== '');
     if (validRecords.length > 0) {
@@ -2862,7 +2862,7 @@ function renderGrid(items) {
     card.style.animationDelay = `${i * 0.03}s`;
 
     const year        = (r.date || '').slice(0, 4);
-    const thumbSrc    = r.uuid ? `/thumb/${r.uuid}` : '';
+    const thumbSrc    = r.uuid ? `./thumb/${r.uuid}` : '';
     const placeholder = thumbPlaceholderSVG(r.type);
     const btnId       = `btn-pdf-${r.uuid || i}`;
     const rJson       = JSON.stringify(r).replace(/"/g, '&quot;');
@@ -3064,7 +3064,7 @@ function openModal(r) {
     </div>
   `).join('');
 
-  const modalThumbSrc    = r.uuid ? `/thumb/${r.uuid}` : '';
+  const modalThumbSrc    = r.uuid ? `./thumb/${r.uuid}` : '';
   const modalPlaceholder = thumbPlaceholderSVG(r.type);
   document.getElementById('modalBody').innerHTML = `
 
@@ -3141,7 +3141,7 @@ async function openPdfNewTab(uuid, btnId) {
   btn.disabled = true;
   btn.innerHTML = '<span class="spin-sm"><i class="fa fa-spinner" aria-hidden="true"></i></span> Cargando…';
   try {
-    const res  = await fetch(`/pdf/${uuid}`);
+    const res  = await fetch(`./pdf/${uuid}`);
     if (!res.ok) throw new Error('Sin PDF disponible');
     const data = await res.json();
     if (!data.downloadUrl) throw new Error('URL no encontrada');
@@ -3163,7 +3163,7 @@ async function downloadPdf(uuid, btnId) {
   btn.disabled = true;
   btn.innerHTML = '<span class="spin-sm">⏳</span> Preparando…';
   try {
-    const res  = await fetch(`/pdf/${uuid}`);
+    const res  = await fetch(`./pdf/${uuid}`);
     if (!res.ok) throw new Error('Sin PDF disponible');
     const data = await res.json();
     if (!data.downloadUrl) throw new Error('URL no encontrada');

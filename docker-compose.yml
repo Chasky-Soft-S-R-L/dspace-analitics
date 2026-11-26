@@ -1,0 +1,17 @@
+name: unas
+
+services:
+  dspace-analitics:
+    build: .
+    container_name: dspace-analitics
+    restart: unless-stopped
+    networks:
+      - unas-network
+    volumes:
+      - ./repositorio.json:/app/repositorio.json
+      - ./metadata.json:/app/metadata.json
+
+networks:
+  unas-network:
+    external: true
+    name: unas-network
