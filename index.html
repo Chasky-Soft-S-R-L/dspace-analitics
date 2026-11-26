@@ -1402,6 +1402,19 @@
     .view-btn:first-child { border-radius: 12px 0 0 12px !important; }
     .view-btn:last-child  { border-radius: 0 12px 12px 0 !important; }
     .view-btn.active { background: linear-gradient(135deg, #14532d, #22c55e) !important; }
+
+    /* ── Buscadores sin estilo de autocompletado del navegador ── */
+    input.no-autofill:-webkit-autofill,
+    input.no-autofill:-webkit-autofill:hover,
+    input.no-autofill:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
+      -webkit-text-fill-color: #1e293b !important;
+      transition: background-color 9999s ease 0s;
+    }
+    input.no-autofill[readonly] { cursor: text; }
+    input[type="search"].no-autofill { -webkit-appearance: none; appearance: none; }
+    #autoresFilterAdvisor::-webkit-search-cancel-button { display: none; }
+    #searchInput::-webkit-search-cancel-button { cursor: pointer; }
   </style>
 </head>
 <body class="bg-slate-50 min-h-screen">
@@ -1632,7 +1645,7 @@
     <!-- Búsqueda principal -->
     <div class="relative mb-4">
       <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:.9rem;pointer-events:none;"></i>
-      <input id="searchInput" type="text" autocomplete="off"
+      <input id="searchInput" type="search" name="q_repo_nofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" class="no-autofill"
         placeholder="Buscar por título, autor, resumen o tema…"
         oninput="debounceFilter()"/>
     </div>
@@ -2132,10 +2145,10 @@
         </label>
         <div class="adv-search-free-wrap" id="advSearchFreeWrap">
           <i class="fa-solid fa-magnifying-glass adv-search-free-icon"></i>
-          <input type="text" class="adv-search-free-input" id="autoresFilterAdvisor"
+          <input type="search" name="q_asesor_nofill" id="autoresFilterAdvisor" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" class="no-autofill adv-search-free-input"
             placeholder="Escribe apellido o nombre del asesor…"
             oninput="onAdvSearchFreeInput(this.value)"
-            autocomplete="off" spellcheck="false" />
+            />
           <button type="button" class="adv-search-free-clear" id="advSearchFreeClear"
             onclick="clearAdvSearchFree()" title="Limpiar búsqueda">
             <i class="fa-solid fa-xmark"></i>
@@ -2274,8 +2287,8 @@
         <span id="autoresTableCount" class="ml-1 px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-bold">0</span>
       </h3>
       <div class="flex items-center gap-2">
-        <input id="autoresSearch" type="text" placeholder="Buscar en resultados…"
-          class="filter-select" style="width:176px;"
+        <input id="autoresSearch" type="search" name="q_res_nofill" placeholder="Buscar en resultados…"
+          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" class="no-autofill filter-select" style="width:176px;"
           oninput="renderAutoresTable()" />
         <button id="btnExportarTesisExcel" onclick="exportarTesisExcel()"
           title="Exportar Listado de Tesis a Excel"
@@ -4729,6 +4742,35 @@ function autoresChangePage(delta) {
     }
     document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('filter-select')) mark(); });
     mark();
+  })();
+
+  /* Buscadores siempre vacíos al abrir la página.
+     Chrome puede autocompletarlos (p. ej. con un correo guardado) o
+     restaurar lo último escrito al volver con "atrás"; aquí se limpian
+     y, si alcanzaron a filtrar, se restablecen los resultados.          */
+  (function () {
+    const refilter = {
+      searchInput:          () => typeof applyFilters === 'function' && applyFilters(),
+      autoresFilterAdvisor: () => typeof onAdvSearchFreeInput === 'function' && onAdvSearchFreeInput(''),
+      autoresSearch:        () => typeof renderAutoresTable === 'function' && renderAutoresTable(),
+    };
+    function clearSearches() {
+      document.querySelectorAll('input.no-autofill').forEach(function (el) {
+        if (document.activeElement === el || el.dataset.touched) return;   // no borrar lo que escribió el usuario
+        if (el.value) { el.value = ''; try { refilter[el.id] && refilter[el.id](); } catch (_) {} }
+        el.setAttribute('readonly', '');                     // vuelve a bloquear el autocompletado
+      });
+    }
+    // El autocompletado nunca enfoca el campo; el usuario sí → así se distinguen
+    document.querySelectorAll('input.no-autofill').forEach(function (el) {
+      el.addEventListener('focus', function () { el.dataset.touched = '1'; });
+    });
+    clearSearches();
+    window.addEventListener('pageshow', function (e) {       // también al volver desde el historial
+      if (e.persisted) document.querySelectorAll('input.no-autofill').forEach(function (el) { delete el.dataset.touched; el.blur(); });
+      clearSearches();
+    });
+    window.addEventListener('load', function () { setTimeout(clearSearches, 150); setTimeout(clearSearches, 800); });
   })();
   </script>
 
